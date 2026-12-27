@@ -715,8 +715,11 @@ async def startup():
             log.error("Required vector-store self-heal failed: %s", e)
 
     import asyncio as _asyncio
-    _asyncio.create_task(_asyncio.to_thread(_vector_selfheal))
-    log.info("Vector store self-heal scheduled (background)")
+    if os.getenv("PREWARM_MODELS", "true").strip().lower() not in ("0", "false", "no"):
+        _asyncio.create_task(_asyncio.to_thread(_vector_selfheal))
+        log.info("Vector store self-heal scheduled (background)")
+    else:
+        log.info("Vector store self-heal skipped (PREWARM_MODELS=false)")
 
     async def _sandbox_sweeper():
         """Hourly: wipe sandbox sessions past expiry+grace or the 90-day hard cap."""
@@ -799,8 +802,11 @@ async def startup():
         except Exception as e:
             log.warning("Chat retrieval pre-warm skipped: %s", e)
 
-    _asyncio.create_task(_asyncio.to_thread(_rag_prewarm))
-    log.info("Chat retrieval pre-warm scheduled (background)")
+    if os.getenv("PREWARM_MODELS", "true").strip().lower() not in ("0", "false", "no"):
+        _asyncio.create_task(_asyncio.to_thread(_rag_prewarm))
+        log.info("Chat retrieval pre-warm scheduled (background)")
+    else:
+        log.info("Chat retrieval pre-warm skipped (PREWARM_MODELS=false)")
 
     log.info("✅ IntelAI API ready")
 
