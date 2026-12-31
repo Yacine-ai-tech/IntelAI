@@ -19,23 +19,6 @@ forecasting, and board-ready exports, over 146 curated KPIs.
 - **User Guide:** [Online User Guide](https://intelai.ysiddo-ai-projects.app/guide)
 - **Self-Hosting Guide:** [`SELF_HOSTING.md`](SELF_HOSTING.md)
 
-## Features
-
-| Area | Detail |
-|---|---|
-| Nine-persona RAG copilot | CEO, CFO, CTO, COO, CHRO, ESG, Risk, Analyst, Assistant — role-scoped data, WebSocket streaming, source citations |
-| GraphRAG-lite | A multi-hop entity graph for cross-domain queries (`USE_GRAPH_RAG=true`) |
-| Hybrid retrieval | Local BGE-M3 dense embeddings + BM25 fused with Reciprocal Rank Fusion, with an optional local BGE cross-encoder reranker (`USE_RERANKER=true`) |
-| Answer-block structuring | The backend parses LLM markdown into typed blocks (heading, KPI, list, quote, code) |
-| 146 curated KPIs | Finance, HR, IT, Operations, Logistics, ESG, Growth — 78-month history, 7 benchmarking scenarios |
-| ML forecasting | Monte Carlo forecasting with confidence bands |
-| Data export/ingest | PDF, Excel, CSV, and JSON export; CSV and document ingestion |
-| Auth and RBAC | JWT authentication, role-based pages, per-persona data scoping, an audit log |
-| Admin governance | User management, role viewer, scenario switcher, vector-store reindexing |
-| Multi-provider LLM | OpenAI-compatible providers via LiteLLM, configured through `LLM_ENDPOINT` |
-| Bilingual | Full English and French UI and copilot responses |
-| Personal data sandbox | Anonymous visitors upload their own CSV/PDF/DOCX/audio/images at `/sandbox`, chat grounded in private docs only, one-click wipe — see `SANDBOX.md` |
-
 ## Architecture
 
 ```
@@ -48,27 +31,6 @@ FastAPI  (src/api/server.py)
    KPIs · auth · sessions ·      GraphRAG-lite · hybrid retrieval ·
    vectors (pgvector/Qdrant)    BGE-M3 · BM25/RRF · BGE reranker (optional)
 ```
-
-## Architecture and configuration
-
-[`ARCHITECTURE.md`](ARCHITECTURE.md) describes the components, the life of a chat turn, retrieval and
-the design decisions, with an interactive version in the application under **Architecture**. Every
-configuration variable is described in [`.env.example`](.env.example).
-
-## Copilot behaviour
-
-- **Web search without asking.** Questions about external companies, people or current events are
-  searched on the web automatically, and an explicit request ("search the web", "verify online") always
-  is. The decision is rule based and the search runs in parallel with internal retrieval, so it adds no
-  waiting time of its own. It needs `TAVILY_API_KEY`; without it the copilot answers from internal data.
-- **Visible pipeline.** The chat shows the real stages of each answer (understanding, knowledge-base
-  search, web search, writing), lists sources as soon as they are found — knowledge base and web
-  separately — and reveals the answer as it is generated.
-- **Language.** The answer follows the language of the question (French and English). Retrieval prefers
-  documents in the question's language and keeps the other language eligible; French metric names map
-  to the canonical English metrics.
-- **Health and readiness.** `GET /ready` returns 200 once models are loaded; `POST /embed` serves
-  embeddings to sibling services with the internal token.
 
 ## Quick Start
 
@@ -103,6 +65,44 @@ The full local retrieval pipeline uses `BAAI/bge-m3`, BM25/RRF, and
 `BAAI/bge-reranker-v2-m3`. First use downloads the model weights; Docker Compose
 persists them in the `model-cache` volume. Allocate several GiB of RAM to the app
 container before enabling both local models.
+
+## Features
+
+| Area | Detail |
+|---|---|
+| Nine-persona RAG copilot | CEO, CFO, CTO, COO, CHRO, ESG, Risk, Analyst, Assistant — role-scoped data, WebSocket streaming, source citations |
+| GraphRAG-lite | A multi-hop entity graph for cross-domain queries (`USE_GRAPH_RAG=true`) |
+| Hybrid retrieval | Local BGE-M3 dense embeddings + BM25 fused with Reciprocal Rank Fusion, with an optional local BGE cross-encoder reranker (`USE_RERANKER=true`) |
+| Answer-block structuring | The backend parses LLM markdown into typed blocks (heading, KPI, list, quote, code) |
+| 146 curated KPIs | Finance, HR, IT, Operations, Logistics, ESG, Growth — 78-month history, 7 benchmarking scenarios |
+| ML forecasting | Monte Carlo forecasting with confidence bands |
+| Data export/ingest | PDF, Excel, CSV, and JSON export; CSV and document ingestion |
+| Auth and RBAC | JWT authentication, role-based pages, per-persona data scoping, an audit log |
+| Admin governance | User management, role viewer, scenario switcher, vector-store reindexing |
+| Multi-provider LLM | OpenAI-compatible providers via LiteLLM, configured through `LLM_ENDPOINT` |
+| Bilingual | Full English and French UI and copilot responses |
+| Personal data sandbox | Anonymous visitors upload their own CSV/PDF/DOCX/audio/images at `/sandbox`, chat grounded in private docs only, one-click wipe — see `SANDBOX.md` |
+
+## Architecture and configuration
+
+[`ARCHITECTURE.md`](ARCHITECTURE.md) describes the components, the life of a chat turn, retrieval and
+the design decisions, with an interactive version in the application under **Architecture**. Every
+configuration variable is described in [`.env.example`](.env.example).
+
+## Copilot behaviour
+
+- **Web search without asking.** Questions about external companies, people or current events are
+  searched on the web automatically, and an explicit request ("search the web", "verify online") always
+  is. The decision is rule based and the search runs in parallel with internal retrieval, so it adds no
+  waiting time of its own. It needs `TAVILY_API_KEY`; without it the copilot answers from internal data.
+- **Visible pipeline.** The chat shows the real stages of each answer (understanding, knowledge-base
+  search, web search, writing), lists sources as soon as they are found — knowledge base and web
+  separately — and reveals the answer as it is generated.
+- **Language.** The answer follows the language of the question (French and English). Retrieval prefers
+  documents in the question's language and keeps the other language eligible; French metric names map
+  to the canonical English metrics.
+- **Health and readiness.** `GET /ready` returns 200 once models are loaded; `POST /embed` serves
+  embeddings to sibling services with the internal token.
 
 ### Retrieval pipeline and latency
 
@@ -241,6 +241,17 @@ Postgres and Qdrant stores. Deploy the
 frontend separately (Cloudflare Pages, or as static files) with `VITE_API_BASE_URL` pointing to
 the backend, and keep `VITE_USE_WS=false` in production to use the resilient `/chat/async`
 job-and-poll path by default. See [SELF_HOSTING.md](SELF_HOSTING.md) for a full walkthrough.
+
+## Limitations
+
+- **End-to-end RAG accuracy is 71.4% (20/28 applicable cases)** in the 50-case production run; the
+  average judge-panel groundedness was 0.599 on the 43 cases scored with the full panel.
+- The forecast backtest is scored against a synthetic, deterministic 78-month series, so its error
+  figures are specific to that dataset.
+- GraphRAG-lite is a deterministic keyword-pattern extractor, not an LLM-driven entity and
+  relationship pipeline.
+
+Details: [BENCHMARK.md](BENCHMARK.md) and [RESEARCH.md](RESEARCH.md).
 
 ## Support the project
 
