@@ -9,15 +9,7 @@
 [![Benchmarks](https://img.shields.io/badge/Benchmarks-Backtest_4.64%25-green?style=flat)](https://intelai.ysiddo-ai-projects.app/benchmark)
 [![Guide](https://img.shields.io/badge/Docs-User_Guide-blue?style=flat)](https://intelai.ysiddo-ai-projects.app/guide)
 
-**Persona-aware AI analytics and RAG copilot.** A nine-persona, role-scoped analytics
-assistant with hybrid retrieval, a lightweight knowledge graph for multi-hop queries, classical
-forecasting, and board-ready exports, over 146 curated KPIs.
-
-**Live application:** [intelai.ysiddo-ai-projects.app](https://intelai.ysiddo-ai-projects.app), with role-based access control and live persona scoping.
-- **Research Background:** [`RESEARCH.md`](RESEARCH.md) / [Online Research Documentation](https://intelai.ysiddo-ai-projects.app/research)
-- **Empirical Benchmarks:** [`BENCHMARK.md`](BENCHMARK.md) / [Online Benchmark Dashboard](https://intelai.ysiddo-ai-projects.app/benchmark)
-- **User Guide:** [Online User Guide](https://intelai.ysiddo-ai-projects.app/guide)
-- **Self-Hosting Guide:** [`SELF_HOSTING.md`](SELF_HOSTING.md)
+A role-scoped analytics and RAG copilot over 146 KPIs in 7 domains and 78 months of history, with 9 personas. Access control is enforced at retrieval, before any row reaches the model.
 
 ## Architecture
 
@@ -32,7 +24,43 @@ FastAPI  (src/api/server.py)
    vectors (pgvector/Qdrant)    BGE-M3 · BM25/RRF · BGE reranker (optional)
 ```
 
-## Quick Start
+## Verified results
+
+| Measure | Result |
+|---|---|
+| End-to-end production RAG accuracy | 71.4% (20/28 applicable cases, 50-case run) |
+| Entity coverage | 100% of 7,878 rows; 8/8 multi-hop queries |
+| Forecast mean APE | 4.64% (median 2.77%), from 12.48% without auto-selection; 444 backtests on a synthetic series |
+| EN/FR | A paired query returned the identical figure and source |
+
+Method and data: [BENCHMARK.md](BENCHMARK.md) · [RESEARCH.md](RESEARCH.md)
+
+## Quickstart
+
+```bash
+git clone https://github.com/Yacine-ai-tech/IntelAI.git && cd IntelAI
+cp .env.example .env    # set POSTGRES_URL, GROQ_API_KEY, SECRET_KEY
+pip install -r requirements.txt && python main.py
+```
+
+> **Honest limitations and trade-offs**
+> - Generation, not retrieval, is the remaining bottleneck for end-to-end accuracy.
+> - The forecast figures come from a synthetic 78-month series.
+> - GraphRAG-lite is a keyword-pattern extractor, not an LLM-built graph.
+
+## About and links
+
+**Persona-aware AI analytics and RAG copilot.** A nine-persona, role-scoped analytics
+assistant with hybrid retrieval, a lightweight knowledge graph for multi-hop queries, classical
+forecasting, and board-ready exports, over 146 curated KPIs.
+
+**Live application:** [intelai.ysiddo-ai-projects.app](https://intelai.ysiddo-ai-projects.app), with role-based access control and live persona scoping.
+- **Research Background:** [`RESEARCH.md`](RESEARCH.md) / [Online Research Documentation](https://intelai.ysiddo-ai-projects.app/research)
+- **Empirical Benchmarks:** [`BENCHMARK.md`](BENCHMARK.md) / [Online Benchmark Dashboard](https://intelai.ysiddo-ai-projects.app/benchmark)
+- **User Guide:** [Online User Guide](https://intelai.ysiddo-ai-projects.app/guide)
+- **Self-Hosting Guide:** [`SELF_HOSTING.md`](SELF_HOSTING.md)
+
+## Setup details
 
 **Prerequisites:** Python 3.11, Node 18+, a Postgres URL, and a `GROQ_API_KEY`.
 
@@ -241,17 +269,6 @@ Postgres and Qdrant stores. Deploy the
 frontend separately (Cloudflare Pages, or as static files) with `VITE_API_BASE_URL` pointing to
 the backend, and keep `VITE_USE_WS=false` in production to use the resilient `/chat/async`
 job-and-poll path by default. See [SELF_HOSTING.md](SELF_HOSTING.md) for a full walkthrough.
-
-## Limitations
-
-- **End-to-end RAG accuracy is 71.4% (20/28 applicable cases)** in the 50-case production run; the
-  average judge-panel groundedness was 0.599 on the 43 cases scored with the full panel.
-- The forecast backtest is scored against a synthetic, deterministic 78-month series, so its error
-  figures are specific to that dataset.
-- GraphRAG-lite is a deterministic keyword-pattern extractor, not an LLM-driven entity and
-  relationship pipeline.
-
-Details: [BENCHMARK.md](BENCHMARK.md) and [RESEARCH.md](RESEARCH.md).
 
 ## Support the project
 
