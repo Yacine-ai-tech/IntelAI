@@ -1296,7 +1296,7 @@ async def chat_async(req: ChatRequest, background: BackgroundTasks,
     it's done.
 
     Exists because a real chat turn under cold retrieval (see BENCHMARK.md) can take
-    60-100s+ — long enough that a reverse proxy in front of this service (Cloudflare,
+    60-100s+ — long enough that a reverse proxy in front of this service (
     in production) risks cutting the connection before an otherwise-successful
     response comes back. Confirmed live: repeated 524s on POST /api/v1/chat under
     exactly this condition. Polling in short, fast requests instead means no single
@@ -3443,7 +3443,7 @@ async def switch_scenario(req: ScenarioRequest, user: TokenData = Depends(requir
 async def switch_scenario_async(req: ScenarioRequest, background: BackgroundTasks,
                                  user: TokenData = Depends(require_role("admin"))):
     """Same switch as POST /api/v1/admin/scenario, but returns a job_id immediately
-    instead of blocking — the fix for the Cloudflare 524/502 risk documented above.
+    instead of blocking — the fix for the proxy 524/502 risk documented above.
     Poll GET /api/v1/admin/scenario/{job_id} for the result."""
     if req.scenario not in VALID_SCENARIOS:
         raise HTTPException(status_code=400, detail=f"Invalid scenario. Valid: {', '.join(VALID_SCENARIOS)}")
@@ -3581,7 +3581,7 @@ async def get_admin_docintel_documents(
     search: Optional[str] = None,
     user: TokenData = Depends(require_role("admin")),
 ):
-    """List persistent document extraction records from DocIntel Neon DB."""
+    """List persistent document extraction records from the DocIntel database."""
     doc_url = settings.DOC_PROCESSOR_URL
     if not doc_url:
         return {"total": 0, "documents": [], "limit": limit, "offset": offset,

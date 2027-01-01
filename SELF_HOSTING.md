@@ -34,7 +34,7 @@ past login) returns `403`.
 
 ## Scaling up to managed cloud services (optional)
 
-1. **Database:** Point `POSTGRES_URL` at a managed Postgres (Neon, RDS, or another provider)
+1. **Database:** Point `POSTGRES_URL` at a managed Postgres
    instead of the bundled container.
 2. **Vector store:** Set `VECTOR_STORE=qdrant` + `QDRANT_URL`/`QDRANT_API_KEY` for a
    managed Qdrant cluster, or `VECTOR_STORE=pgvector` to reuse the same Postgres

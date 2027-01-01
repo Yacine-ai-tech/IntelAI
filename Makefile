@@ -4,7 +4,7 @@
 help: ## Show available targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  \033[36m%-12s\033[0m %s\n",$$1,$$2}'
 
-dev: ## Local dev: app-only container with hot reload (Neon DB via .env)
+dev: ## Local dev: app-only container with hot reload (database from .env)
 	docker compose -f docker-compose.dev.yml up --build
 
 run: ## Local full stack: app + bundled Postgres
@@ -25,4 +25,4 @@ build: ## Build the app image
 deploy-info: ## How IntelAI deploys
 	@echo "IntelAI deploys as a containerized service built from the Dockerfile."
 	@echo "Production runs the container behind a reverse proxy with Postgres and Qdrant."
-	@echo "Frontend deploys separately to Cloudflare Pages (ui-intelai.ysiddo-ai-projects.app)."
+	@echo "The frontend is built and hosted separately."

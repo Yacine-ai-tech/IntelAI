@@ -271,7 +271,7 @@ populate the dataset — but it's a different kind of thing: it's also imported 
 running server (`from scripts.seed_scenarios import seed_database`) as what
 `POST /api/v1/admin/scenario` (and its async form, `POST /api/v1/admin/scenario/async` +
 `GET /api/v1/admin/scenario/{job_id}`, which the `Admin → Scenarios` UI tab actually calls so
-the switch survives Cloudflare's proxy timeout) calls at runtime to switch
+the switch survives a proxy timeout) calls at runtime to switch
 between 7 modelled health scenarios for offline demos and benchmarking (see
 `scripts/generate_all_scenarios.sh` to generate all 7 at once). It writes directly to
 Postgres and labels every row `source = 'seed_*'`, so it is always separable from the

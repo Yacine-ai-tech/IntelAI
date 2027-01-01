@@ -1,6 +1,6 @@
 """Shared test setup: ensure the DB schema, the bootstrap admin (in the in-memory auth
 store that the login route reads), and seed data exist — so the DB-backed tests RUN (no
-skips) wherever a Postgres is reachable (CI service or a local dev host's Neon via .env).
+skips) wherever a Postgres is reachable (CI service or a local dev database from .env).
 
 This calls the app's own ``_init_default_users`` instead of running full startup, so the
 test suite needs a database but NOT the LLM keys (``validate_required_keys`` is skipped).
@@ -13,7 +13,7 @@ import pytest
 from dotenv import load_dotenv
 
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
-# Force the app to use a test database, NEVER the production Neon DB from .env
+# Force the app to use a test database, NEVER the production database from .env
 os.environ["POSTGRES_URL"] = os.environ.get("TEST_POSTGRES_URL", "postgresql://localhost/intelai_test?connect_timeout=1")
 # Ensure an isolated, randomly credentialed bootstrap user exists for tests.
 os.environ.setdefault("BOOTSTRAP_ADMIN_USERNAME", "admin")

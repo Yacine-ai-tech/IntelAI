@@ -3,7 +3,7 @@ Chat job store — durable job tracking for POST /api/v1/chat/async + GET /api/v
 
 Same reasoning and pattern as DocIntel's services/batch_processor.py: a real chat turn
 under cold retrieval (see BENCHMARK.md) can take 60-100s+, long enough that a reverse
-proxy in front of this service (Cloudflare, in production) can cut the connection
+proxy in front of this service can cut the connection
 before an otherwise-successful synchronous response comes back. Returning a job_id
 immediately and polling in short, fast requests means no single request can ever run
 long enough to hit that ceiling.
