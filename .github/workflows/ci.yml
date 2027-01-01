@@ -36,6 +36,11 @@ jobs:
         run: |
           pip install -r requirements.txt
           pip install pytest pytest-asyncio
+      - name: Type check
+        run: |
+          pip install mypy
+          mypy
+
       - name: Run unit tests (no database or provider credentials required)
         run: python -m pytest
 

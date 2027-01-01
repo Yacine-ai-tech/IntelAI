@@ -10,11 +10,20 @@ def get_app():
 app = get_app()
 client = TestClient(app)
 
+def walk(routes):
+    """The app's routes, including those inside included routers."""
+    for route in routes:
+        included = getattr(route, "original_router", None)
+        if included is not None:
+            yield from walk(included.routes)
+        else:
+            yield route
+
 def get_all_routes():
     routes = []
     if not hasattr(app, "routes"):
         return routes
-    for route in app.routes:
+    for route in walk(app.routes):
         if hasattr(route, "methods") and hasattr(route, "path"):
             for method in route.methods:
                 if method in ["GET", "POST", "PUT", "DELETE", "PATCH"]:

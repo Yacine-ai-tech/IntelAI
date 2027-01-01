@@ -203,6 +203,15 @@ adjusted:
 | `AUDIO_PROCESSOR_URL` / `DOC_PROCESSOR_URL` | No | Pluggable audio/document processors — for example, a VoiceFlow or DocIntel instance |
 | `INGEST_WEBHOOK_SECRET` | No | Enables the HMAC-signed `/api/v1/webhook/{source}` ingestion path |
 
+## GraphQL
+
+`POST /api/v1/graphql` is a read-only view of the KPI table, with the same sign-in, role and visitor
+scoping as the REST routes:
+
+```graphql
+{ categories  kpis(category: "Finance", limit: 20) { period metric value unit } }
+```
+
 ## Key API Endpoints
 
 ```
