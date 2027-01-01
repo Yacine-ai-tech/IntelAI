@@ -6,7 +6,7 @@ Selected at runtime via ``VECTOR_STORE`` (env):
                    in ``hybrid_retrieval`` handles dense retrieval. ``get_vector_store()``
                    returns ``None`` and callers keep their existing behaviour. (default)
   * ``chroma``   — ChromaDB persistent client (the dev default per STRATEGY).
-  * ``pgvector`` — Postgres + the ``vector`` extension; runs on the existing Neon DB (prod).
+  * ``pgvector`` — Postgres + the ``vector`` extension; runs on the existing database (prod).
   * ``qdrant``   — a Qdrant server, configured via ``QDRANT_URL`` / ``QDRANT_API_KEY`` (prod).
 
 Every backend embeds documents with ``EMBEDDING_MODEL`` (sentence-transformers) and supports

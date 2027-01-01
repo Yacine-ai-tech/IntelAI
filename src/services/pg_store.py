@@ -93,19 +93,11 @@ _pool = None
 _pool_lock = None
 
 
-def _get_pooler_url(url: str) -> str:
-    """Enforce Neon PgBouncer -pooler endpoint to eliminate TCP/TLS handshake latency."""
-    if not url or "-pooler" in url or "neon.tech" not in url:
-        return url
-    import re
-    return re.sub(r'(@ep-[a-z0-9-]+)(\.[a-z0-9-.]*neon\.tech)', r'\1-pooler\2', url)
-
-
 def _init_pool():
-    """Initialize a persistent connection pool for Neon PostgreSQL.
+    """Initialize a persistent connection pool for PostgreSQL.
     
     This is the #2 fix for IntelAI latency. Previously every DB call created a
-    fresh TCP+TLS connection to Neon (2-4s each). With pool=3 min connections,
+    fresh TCP+TLS connection to the database (2-4s each). With pool=3 min connections,
     subsequent calls reuse existing connections (<50ms overhead).
     """
     global _pool, _pool_lock
@@ -119,7 +111,7 @@ def _init_pool():
             return _pool
         try:
             from psycopg_pool import ConnectionPool
-            pool_url = _get_pooler_url(settings.POSTGRES_URL)
+            pool_url = settings.POSTGRES_URL
             _pool = ConnectionPool(
                 pool_url,
                 min_size=0,
@@ -143,7 +135,7 @@ def _init_pool():
             # Open the pool in the background so it doesn't block startup
             import threading
             threading.Thread(target=_pool.open, daemon=True).start()
-            log.info("✅ Neon connection pool initialized (min=2, max=10, pooler enabled, lazy open)")
+            log.info("✅ Postgres connection pool initialized (min=2, max=10, lazy open)")
         except ImportError:
             log.warning("⚠️ psycopg_pool not installed — falling back to per-call connections (slower)")
             _pool = False  # Mark as unavailable, fall through to direct connect
@@ -254,7 +246,7 @@ def _get_conn():
     import time
     for attempt in range(3):
         try:
-            return psycopg.connect(_get_pooler_url(settings.POSTGRES_URL), row_factory=dict_row, connect_timeout=15)
+            return psycopg.connect(settings.POSTGRES_URL, row_factory=dict_row, connect_timeout=15)
         except Exception as e:
             if attempt == 2:
                 log.error("Failed to connect to PostgreSQL after 3 attempts: %s", e)

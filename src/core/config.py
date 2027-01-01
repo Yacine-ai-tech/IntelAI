@@ -127,7 +127,7 @@ class Settings:
     CHUNK_SIZE: int = 900
     CHUNK_OVERLAP: int = 120
 
-    # Vector store backend — memory (in-process) | chroma (dev) | pgvector (prod, Neon) | qdrant (prod)
+    # Vector store backend — memory (in-process) | chroma (dev) | pgvector (prod) | qdrant (prod)
     VECTOR_STORE: str = field(
         default_factory=lambda: os.getenv("VECTOR_STORE", "memory").strip().lower()
     )

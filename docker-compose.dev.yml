@@ -1,7 +1,7 @@
 # Lightweight dev compose — runs ONLY the FastAPI backend, meant for a remote dev host
 # (any on-demand cloud box, a home GPU server, etc.) — not just a local machine.
 # No postgres/n8n/grafana/prometheus (those are in docker-compose.yml for full local stack).
-# Database → Neon (POSTGRES_URL in .env). Frontend → runs on your laptop (npm run dev).
+# Database → any Postgres (POSTGRES_URL in .env). Frontend → runs on your laptop (npm run dev).
 #
 # Usage on the remote host:
 #   docker compose -f docker-compose.dev.yml up --build
@@ -31,7 +31,7 @@ services:
     environment:
       PYTHONUNBUFFERED: "1"
       CHROMA_DB_PATH: /app/chroma_db
-      # Dev default vector store = ChromaDB (prod uses pgvector on Neon / Qdrant via env).
+      # Dev default vector store = ChromaDB (prod uses pgvector / Qdrant via env).
       # Degrades to in-process retrieval if the chromadb extra isn't in the image yet.
       VECTOR_STORE: chroma
     command: >
