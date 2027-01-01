@@ -1,3 +1,4 @@
+import StartHere from '../components/StartHere'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
@@ -132,6 +133,7 @@ export default function LoginPage({ showCredentials = true }) {
           </>)}
 
           <div className="auth-divider"><span>{t('demoAccounts') || 'or try a demo role'}</span></div>
+          <StartHere />
           <div className="login-quick-grid">
             {DEMO.map(d => (
               <button key={d.user} className="login-quick-btn" disabled={loading} onClick={() => demoLogin(d.user)}>
