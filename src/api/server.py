@@ -21,7 +21,7 @@ from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from src.api.routers import domains
+from src.api.routers import domains, kpi_graphql
 from src.core.logger import get_logger
 from src.core.jwt_auth import (
     TokenData, LoginRequest, RegisterRequest,
@@ -2899,6 +2899,7 @@ async def get_anomalies(
 # HR, logistics, IT, operations, growth and ESG analytics live in their own router. It is
 # included here so that route order, and the catch-all at the end of this file, are unchanged.
 app.include_router(domains.router)
+app.include_router(kpi_graphql.router, prefix="/api/v1/graphql")
 
 
 # ════════════════════════════════════════════════════════════
