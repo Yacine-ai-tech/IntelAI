@@ -13,7 +13,7 @@ import os
 import uuid
 import json
 from datetime import datetime, timedelta
-from typing import Optional, List
+from typing import Any, Dict, List, Optional
 
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
@@ -82,7 +82,7 @@ def verify_password(plain: str, hashed: str) -> bool:
 
 def create_access_token(data: TokenData, expires_delta: Optional[timedelta] = None) -> str:
     """Create a JWT access token."""
-    to_encode = {
+    to_encode: Dict[str, Any] = {
         "sub": data.user_id,
         "username": data.username,
         "role": data.role,
@@ -329,10 +329,10 @@ def get_user_data_categories(role: str, all_categories: Optional[List[str]] = No
     access = role_def.get("data_access", [])
     if "*" in access:
         return all_categories if all_categories is not None else []
-    return access
+    return list(access)
 
 
 def get_user_pages(role: str) -> List[str]:
     """Get the pages accessible to a given role."""
     role_def = ROLE_DEFINITIONS.get(role, {})
-    return role_def.get("pages", [])
+    return list(role_def.get("pages", []))
