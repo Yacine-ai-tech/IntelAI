@@ -1,3 +1,4 @@
+import StartHere from './StartHere'
 import { useState, useEffect } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import Sidebar from './Sidebar'
@@ -110,7 +111,7 @@ export default function Layout() {
             </div>
           )}
         </header>
-        <div className={`main-scroll${seg === 'chat' ? '' : ' page-pad'}`}><Outlet /></div>
+        <div className={`main-scroll${seg === 'chat' ? '' : ' page-pad'}`}><StartHere /><Outlet /></div>
       </main>
       {explainOpen && <ContextualExplainer domain={route.domain} onClose={() => setExplainOpen(false)} />}
       
