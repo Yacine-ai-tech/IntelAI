@@ -45,7 +45,10 @@ export default function StartHere() {
         <button
           type="button"
           onClick={() => { localStorage.setItem(KEY, "1"); setClosed(true); }}
-          style={{ opacity: 0.7, whiteSpace: "nowrap" }}
+          style={{
+            opacity: 0.7, whiteSpace: "nowrap", alignSelf: "flex-start", background: "none", border: 0,
+            padding: 0, margin: 0, width: "auto", height: "auto", minHeight: 0, color: "inherit", cursor: "pointer",
+          }}
         >
           {fr ? "Fermer" : "Close"}
         </button>
